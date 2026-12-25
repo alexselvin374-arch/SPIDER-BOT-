@@ -1,0 +1,56 @@
+import makeWASocket, {
+  DisconnectReason,
+  useMultiFileAuthState
+} from '@whiskeysockets/baileys';
+
+import pino from 'pino';
+
+const { state, saveCreds } =
+  await useMultiFileAuthState('./session');
+
+const bot = makeWASocket({
+  auth: state,
+  logger: pino({ level: 'silent' }),
+  printQRInTerminal: true
+});
+
+bot.ev.on('creds.update', saveCreds);
+
+bot.ev.on('messages.upsert', async ({ messages }) => {
+  const msg = messages[0];
+
+  if (!msg.message || msg.key.fromMe) return;
+
+  const jid = msg.key.remoteJid;
+  const text = msg.message.conversation ||
+    msg.message.extendedTextMessage?.text || '';
+
+  if (text === '.menu') {
+    await bot.sendMessage(jid, {
+      text: `🕷️ SPIDER BOT 🕷️
+
+👑 MENÚ PRINCIPAL
+
+1. .ping
+2. .menu
+3. .owner
+4. .info
+
+🔥 SPIDER BOT ACTIVO`
+    });
+  }
+
+  if (text === '.ping') {
+    await bot.sendMessage(jid, { text: '🕷️ SPIDER BOT ACTIVO ✅' });
+  }
+
+  if (text === '.owner') {
+    await bot.sendMessage(jid, { text: '👑 Dueño de SPIDER BOT' });
+  }
+
+  if (text === '.info') {
+    await bot.sendMessage(jid, { text: '🕷️ SPIDER BOT - WhatsApp Bot' });
+  }
+});
+
+console.log('🕷️ SPIDER BOT iniciado');
